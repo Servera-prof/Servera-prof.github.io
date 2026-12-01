@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<head>
+    <title id="titol"></title>
+    <link rel="icon" type="image/x-icon" href="../../img/favicon.png">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="../../css/test.css" />
+</head>
+
+<textarea id="md">
+<!-- 
+Desenvolupat a Mallorca amb ❤ per servera-prof.
+Contingut sota llicència CC 4.0, excepte a on s'indiqui.
+Pots anar a la pàgina del projecte a https://servera-prof.github.io         セ
+                                                                            ル
+Si pots veure aquest text durant més de 2 segons és probable que hi         ベ
+hagi un error de programació.                                               ラ
+                                                                            ・
+                                                                            プ
+                                                                            ロ
+                                                                            フ
+-->
+</textarea>
+
+
+
+<script>
+const titol = "Test UT03a";
+
+
+
+const test_original = [
+[
+"Quin NO és un dels objectius d'una posada a terra segons la ITC-BT-18?",
+"Limitar la tensió respecte a terra que pot presentar una massa metàl·lica.",
+"Assegurar l'actuació de les proteccions.",
+"Eliminar o disminuir el risc que suposa una avaria.",
+"Referenciar el neutre a terra per ser, l'espanyola una xarxa amb règim de neutre TT."
+],
+[
+"A què es refereix el reglament quan parla de les sol·licitacions tèrmiques al punt que diu que «les unions a terra han de suportar que els corrents de defecte a terra i de fuga puguin circular sense perill <b>particularment des del punt de vista de sol·licitacions tèrmiques</b>, mecàniques i elèctriques?",
+"A que la terra ha de ser capaç de conduir a l'hivern, que fa més fred.",
+"A que les unions han de poder suportar les elevades temperatures que s'hi produeixen a causa de les elevades intensitats.",
+"A que la resistència de terra varia considerablement amb la temperatura del conductor.",
+"A que a partir de 10 °C, la unió de terra no queda garantida per cap mena d'elèctrode autoritzat, i que, per tant, hi ha d'haver un petit corrent de fuga permanent que garanteixi cert escalfament del conductor."
+],
+[
+"A quina profunditat he d'enterrar l'elèctrode de terra?",
+"A 0,3 m mínim, però 0,5 m és més recomanable.",
+"A 0,5 m mínim, però 0,6 m és més recomanable.",
+"A 0,5 m mínim, però 0,8 m és més recomanable.",
+"A 0,5 m mínim, però 1 m és més recomanable."
+],
+[
+"El punt 3.1 del reglament permet utilitzar el mateix conductor com a elèctrode de terra; això no obstant, quina ha de ser la seva secció recomanada per la GT?",
+"16 mm²",
+"25 mm²",
+"35 mm²",
+"50 mm²"
+],
+[
+"El reglament al punt 3.3 parla d'un dispositiu que «permeti mesurar la resistència de la presa de terra» i que «ha de ser desmuntable», per què?",
+"Per a poder comprovar la terra en bucle, tal com vàrem fer a les pràctiques amb l'HT (posant el selector a RCD).",
+"Per a poder comprovar la terra amb les piquetes.",
+"Per millorar el valor de resistència a terra.",
+"Per a limitar el valor de terra, una terra massa bona pot portar problemes."
+],
+
+
+
+
+
+[
+"Quina secció ha de tenir el CP d'un circuit associat a una fase de 95 mm² si és de coure?",
+"16 mm²",
+"25 mm²",
+"35 mm²",
+"50 mm²",
+"75 mm²",
+"95 mm²",
+"Marca aquesta si no pots marcar cap de les altres."
+],
+[
+"Tinc un circuit de RZ1-K Cu de 35 mm², el conductor de protecció del qual és un cable d'acer, quina serà la seva secció?",
+"35 mm²",
+"16 mm²",
+"10 mm²",
+"6 mm²",
+"Marca aquesta si no pots marcar cap de les altres."
+],
+[
+"Un conductor d'equipotencialitat suplementari pot connectar una barana metàl·lica a la massa metàl·lica d'un motor?",
+"Si, està recollit a la ITC-BT18.",
+"No, la ITC-BT-18 prohibeix la connexió en sèrie dels conductors de protecció dels equips.",
+"Només en un sistema TT.",
+"Només en un sistema TN-C."
+],
+[
+"Què són les «margas del jurásico»?",
+"Mallorquines d'edat avançada que responen al nom de Margalida.",
+"Terrenys amb resistivitat de 30 a 40 Ω·m",
+"Jaciments especialment rics en cobalt i níquel que provoquen corrosió galvànica a les unions de terra fetes amb elèctrode de zinc.",
+"Capa sedimentària composta per roques granítiques metamòrfiques especialment permeables que fan que la mesura més desfavorable de terra es doni a la tardor."
+],
+[
+"Quin és el valor de terra d'un elèctrode perimetral de base quadrada amb 4 piquetes de 2 metres enterrat a una profunditat de 0,87 m a un terreny amb resistivitat elèctrica de 800 Ω·m? Pots considerar que l'habitatge fa 10 de llarg i 15 d'ample",
+"800 Ω",
+"100 Ω",
+"32 Ω",
+"24 Ω",
+"16 Ω",
+"Marca aquesta si no pots marcar cap de les altres."
+],
+
+
+
+
+
+[
+"Quina caiguda de tensió màxima puc admetre a les instal·lacions interiors d'un habitatge? Considera una CC única i que la DI ja està al màxim de la seva cdt",
+"0,5 %",
+"1 %",
+"1,5 %",
+"3 %",
+"3,5 %",
+"4 %",
+"4,5 %",
+"5 %",
+"Marca aquesta si no pots marcar cap de les altres."
+],
+[
+"Si no puc descartar harmònics, puc posar un neutre <b> major</B> que la fase?",
+"Sí.",
+"No."
+],
+[
+"Tinc un magnetotèrmic trifàsic del qual deriven 4 magnetotèrmics monofàsics, quin serà el color de la fase dels circuits monofàsics?",
+"Una negra, una marró i una grisa.",
+"Totes negres.",
+"Totes grises.",
+"Totes blaves.",
+"Una negra, una blava i una verd-groga."
+],
+[
+"Com hauria de connectar 12 fluorescents de 58 W a una xarxa trifàsica?, idealment.",
+"Poden anar tots a una fase ja que la potència total no supera els 2300 W (10 Ax 230V).",
+"Han d'anar separats en 2 circuits per reglament.",
+"4, 4 i 4 per equilibrat de càrregues.",
+"3, 3, 3, i 3 per equilibrat de càrregues trifàsiques (es distribueix també el neutre).",
+"2 a cada fase."
+],
+[
+"Puc considerar element de desconnexió en càrrega un endoll C2a?",
+"Sí.",
+"No."
+],
+
+
+
+
+
+[
+"Agafar amb la mà un cable pelat és...",
+"Bona idea.",
+"Un contacte directe.",
+"Un contacte indirecte."
+],
+[
+"Quin voltatge he d'utilitzar per fer les mesures d'aïllament d'un circuit monofàsic a restaurant a Cala Bona?",
+"250 V",
+"500 V",
+"1.000 V",
+"Marca aquesta si no pots marcar cap de les altres."
+],
+[
+"Quina resistència d'aïllament és la mínima permesa pel reglament a una xarxa trifàsica d'un magatzem de garroves?",
+"0,25 MΩ",
+"500 kΩ",
+"1.000.000 Ω",
+"Marca aquesta si no pots marcar cap de les altres."
+],
+[
+"Hi ha dos circuits amb un estat d'aïllament igual a quin mesuraré una resistència d'aïllament més baixa?",
+"Al més llarg.",
+"Al més curt."
+],
+[
+"Quin endoll hauria de posar a un forn domèstic monofàsic de 5750 W?",
+"C2a.",
+"C3a.",
+"ESB 25-5a.",
+"ESB 32a."
+],
+
+
+
+
+
+[
+"Per la rejiban del nostre institut circulen dos circuits de tensions diferents un de 400 V i un altre de 24 V, ambdós van amb RZ1-K, és correcte?",
+"Sí.",
+"No."
+],
+[
+"A un hotel al qual estàs treballant el frigorista ha instal·lat els tubs de gas refrigerant aferrats al sostre, i no et queda més remei que passar els conductors elèctrics per sota. Els conductors tenen <i>coquilla</i> aïllant segons RITE. Des del punt de vista de l'REBT és correcte?",
+"Sí, ja que no hi ha risc de condensacions gràcies a l'aïllament.",
+"No, pel fet que l'aïllament només es posa per una qüestió d'eficiència energètica. Per tant, aquest tipus de tubs degotaran dia sí dia també.",
+"No, perquè hi ha risc d'incendi, puix el conductor elèctric escalfarà l'aïllant que és un material extremadament inflamable."
+],
+[
+"Atenent exclusivament a la ITC-BT-20, es poden instal·lar conductors grapats a la paret per mitjà d'abraçaderes?",
+"Si",
+"No",
+"Sí, però és poc utilitzat a la pràctica"
+],
+[
+"Amb un peu de rei comprovo que el diàmetre d'un conductor és de 7,1 mm, quin radi de curvatura és correcte?",
+"5 mm",
+"10 mm",
+"20 mm",
+"40 mm",
+"Marca aquesta si no pots marcar cap de les altres"
+],
+[
+"Per quin motiu la separació vertical de les fixacions dels conductors no pot superar els 3 metres?",
+"Perquè si es posen més separades hi ha problemes d'accessibilitat al cable",
+"Per una qüestió de pes i de la capacitat del conductor d'aguantar el seu propi pes",
+"Per evitar que se separi molt de la paret"
+]
+
+];
+
+
+const solucions_originals = [
+
+4, 2, 3, 3, 2,
+4, 5, 1, 2, 4,
+4, 1, 2, 3, 1,
+1, 1, 1, 5, 2
+
+];
+
+
+const punts_preguntes = [
+
+1, 1, 1, 1, 1,
+1, 1, 1, 1, 1,
+1, 1, 1, 1, 1,
+1, 1, 1, 1, 1
+
+];
+</script>
+
+<script src="../../js/config_test.js"></script>
+<script src="../../js/texme/texme.js"></script>
+<script src="../../js/test_html_comp.js"></script>
+<script src="../../js/test_dades.js"></script>
+<script src="../../js/test_mates.js"></script>
+<script>window.onload = renderitza;</script>
