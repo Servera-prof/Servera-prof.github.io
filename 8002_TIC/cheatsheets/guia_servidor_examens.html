@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<head>
+    <link rel="icon" type="image/x-icon" href="../../img/favicon.png">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="../../css/temari.css" />
+</head>
+<textarea id="enunciat">
+
+
+
+# Guia ràpida: Servidor d'exàmens Wi-Fi aïllat (Samsung N145 + Ubuntu Server)
+
+## 1. Requisits i instal·lació d'Ubuntu Server
+* **Maquinari:** 2 GB de RAM, USB gravat en mode **MBR / BIOS Legacy** (Rufus mode DD o BalenaEtcher).
+* **BIOS (F2):** `Fast BIOS Mode` en *Disabled* i `AHCI Mode Control` en *Auto/Enabled*.
+* **Arrencada de l'instal·lador:** Al menú GRUB, prémer `e` i substituir `quiet splash` per:
+  ```text
+  nomodeset vga=normal fb=false
+  ```
+
+---
+
+## 2. Preparació del sistema i paquets
+Un cop iniciada la sessió (directament o per SSH):
+
+```bash
+# Neteja d'eventuals referències al CD-ROM i instal·lació de serveis
+sudo rm -f /etc/apt/sources.list.d/cdrom.sources
+sudo apt update && sudo apt install -y iw nginx hostapd dnsmasq openssh-server
+
+# Desactiva l'arrencada automàtica de hostapd i dnsmasq (es gestionaran amb scripts)
+sudo systemctl disable --now hostapd dnsmasq
+sudo systemctl enable --now ssh nginx
+```
+
+---
+
+## 3. Configuració del punt d'accés Wi-Fi i xarxa aïllada
+*(Nota: comprovar el nom de la interfície Wi-Fi amb `ip -br a`; en aquest cas `wlp5s0`).*
+
+### 3.1. Configuració de `hostapd` (Xarxa Wi-Fi `examen`)
+```bash
+sudo tee /etc/hostapd/hostapd.conf > /dev/null << 'EOF'
+interface=wlp5s0
+driver=nl80211
+ssid=examen
+hw_mode=g
+channel=6
+wmm_enabled=0
+macaddr_acl=0
+auth_algs=1
+ignore_broadcast_ssid=0
+wpa=2
+wpa_passphrase=escola20
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+EOF
+
+echo 'DAEMON_CONF="/etc/hostapd/hostapd.conf"' | sudo tee -a /etc/default/hostapd
+```
+
+### 3.2. Configuració de `dnsmasq` (DHCP i portal captiu)
+```bash
+sudo mv /etc/dnsmasq.conf /etc/dnsmasq.conf.bak 2>/dev/null
+sudo tee /etc/dnsmasq.conf > /dev/null << 'EOF'
+interface=wlp5s0
+listen-address=192.168.50.1
+bind-interfaces
+dhcp-range=192.168.50.10,192.168.50.50,255.255.255.0,12h
+address=/#/192.168.50.1
+EOF
+```
+
+---
+
+## 4. Scripts de gestió
+
+### 4.1. Activar mode examen (`sudo examen-on`)
+```bash
+sudo tee /usr/local/bin/examen-on > /dev/null << 'EOF'
+#!/bin/bash
+[ "$EUID" -ne 0 ] && exec sudo "$0" "$@"
+echo "Activant mode Servidor d'Examens..."
+systemctl stop netplan-wpa-wlp5s0 2>/dev/null
+systemctl stop systemd-networkd 2>/dev/null
+systemctl stop systemd-resolved 2>/dev/null
+killall wpa_supplicant 2>/dev/null
+ip link set wlp5s0 down
+ip addr flush dev wlp5s0
+systemctl restart hostapd
+sleep 2
+ip addr add 192.168.50.1/24 dev wlp5s0
+ip link set wlp5s0 up
+systemctl restart dnsmasq
+systemctl restart nginx
+echo "LLEST! Xarxa Wi-Fi 'examen' activa a http://192.168.50.1"
+EOF
+sudo chmod +x /usr/local/bin/examen-on
+```
+
+### 4.2. Tornar al mode Wi-Fi normal (`sudo examen-off`)
+```bash
+sudo tee /usr/local/bin/examen-off > /dev/null << 'EOF'
+#!/bin/bash
+[ "$EUID" -ne 0 ] && exec sudo "$0" "$@"
+echo "Aturant mode Servidor d'Examens..."
+systemctl stop hostapd
+systemctl stop dnsmasq
+ip addr flush dev wlp5s0
+ip link set wlp5s0 down
+systemctl start systemd-resolved
+systemctl start systemd-networkd
+systemctl start netplan-wpa-wlp5s0 2>/dev/null
+echo "Mode normal restaurat."
+EOF
+sudo chmod +x /usr/local/bin/examen-off
+```
+
+### 4.3. Monitor d'alumnes en directe (`examen-estat`)
+```bash
+sudo tee /usr/local/bin/examen-estat > /dev/null << 'EOF'
+#!/bin/bash
+watch -n 2 '
+  active_macs=$(iw dev wlp5s0 station dump | awk "/Station/ {print \$2}")
+  echo "=== SERVIDOR D'''EXAMENS (Ctrl+C per sortir) ==="
+  echo -n "Connectats ara mateix al Wi-Fi: "
+  echo "$active_macs" | grep -c ":"
+  echo "----------------------------------------------------------------------------"
+  printf "%-15s | %-20s | %-13s | %s
+" "IP ASSIGNADA" "DISPOSITIU" "WI-FI" "ESTAT WEB"
+  echo "----------------------------------------------------------------------------"
+  if [ -s /var/lib/misc/dnsmasq.leases ]; then
+    while read -r ts mac ip nom id; do
+      [ "$nom" = "*" ] && nom="(Dispositiu privat)"
+      if echo "$active_macs" | grep -qi "$mac"; then
+        wifi="EN LÍNIA"
+      else
+        wifi="Desconnectat"
+      fi
+      if grep -q "^$ip " /var/log/nginx/access.log 2>/dev/null; then
+        estat="CARREGAT"
+      else
+        estat="Pendent..."
+      fi
+      printf "%-15s | %-20s | %-13s | %s
+" "$ip" "$nom" "$wifi" "$estat"
+    done < /var/lib/misc/dnsmasq.leases
+  else
+    echo "Cap alumne connectat encara"
+  fi
+'
+EOF
+sudo chmod +x /usr/local/bin/examen-estat
+```
+
+### 4.4. Netejar registre d'alumnes (`sudo examen-neteja`)
+```bash
+sudo tee /usr/local/bin/examen-neteja > /dev/null << 'EOF'
+#!/bin/bash
+[ "$EUID" -ne 0 ] && exec sudo "$0" "$@"
+systemctl stop dnsmasq 2>/dev/null
+truncate -s 0 /var/log/nginx/access.log /var/lib/misc/dnsmasq.leases 2>/dev/null
+systemctl restart dnsmasq 2>/dev/null
+systemctl reload nginx 2>/dev/null
+echo "Historial d'IPs i accessos web esborrat. Comptador a zero."
+EOF
+sudo chmod +x /usr/local/bin/examen-neteja
+```
+
+---
+
+## 5. Pujar els exàmens HTML (des del PC principal)
+1. **Preparar permisos al Samsung** (un sol cop):
+   ```bash
+   sudo rm -rf /var/www/html/*
+   sudo chown -R $USER:www-data /var/www/html
+   ```
+2. **Sincronitzar carpeta local sense `.git`** (des del PC principal):
+   ```bash
+   rsync -av --exclude='.git' /ruta/carpeta_examen/ usuari@IP_SAMSUNG:/var/www/html/
+   ```
+3. **Assegurar permisos de lectura al Samsung**:
+   ```bash
+   sudo chmod -R 755 /var/www/html/
+   ```
+
+---
+
+## 6. Ús habitual a l'aula
+1. **Abans de començar:** `sudo examen-neteja` i `sudo examen-on`.
+2. **Alumnes:** Connectar-se al Wi-Fi **`examen`** (contrasenya **`escola20`**), activar **Mode Avió + Wi-Fi** si fan servir mòbil/tauleta amb SIM, i entrar a **`http://192.168.50.1`**.
+3. **Seguiment (opcional per SSH a `192.168.50.1`):** Executar `examen-estat` per comprovar qui té l'estat `CARREGAT`.
+4. **En acabar:** `sudo examen-off`.
+
+</textarea>
+
+
+
+
+<script src="../../js/config.js"></script>
+<script src="../../js/texme/texme.js"></script>
+<script>window.onload = texme.renderPage;</script>
